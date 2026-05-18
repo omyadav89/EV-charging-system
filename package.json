@@ -1,0 +1,8 @@
+{
+  "name": "ev-charger-app",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "gen:env": "node env-loader.js"
+  }
+}

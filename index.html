@@ -1,0 +1,1113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>EV Charge – Powering Tomorrow</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Sora:wght@100;200;300;400;500;600;700&family=Orbitron:wght@400;700;900&family=Inter:wght@100;200;300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="style.css">
+
+<!-- Supabase: API Keys → Publishable → SUPABASE_ANON_KEY. Never put sb_secret_* in the browser. -->
+<!-- Optional legacy JWT (eyJ): same page → "Legacy anon" tab — only if a tool still needs it. -->
+<!-- <meta name="env:SUPABASE_AUTH_JWT" content="eyJ..."> -->
+<!-- Optional: <meta name="env:ADMIN_EMAILS" content="a@x.com,b@y.com"> -->
+<meta name="env:SUPABASE_URL" content="https://dqizypvphrlyqqpuhgbs.supabase.co">
+<meta name="env:SUPABASE_ANON_KEY" content="sb_publishable_hoPrUqauw7fPUi_eV9T2iQ_PcTUndHE">
+
+</head>
+<body>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js" crossorigin="anonymous"></script>
+<script>
+(function () {
+  if (typeof emailjs !== 'undefined') {
+    emailjs.init({ publicKey: 'uGwwqgL8ZBmNbw4Q6' });
+    window.EMAILJS_READY = true;
+  }
+})();
+</script>
+<div id="bg-grid"></div>
+<div id="bg-glow"></div>
+
+<!-- LOGIN -->
+<div id="login-page">
+<div class="login-wrap">
+  <div class="lhero">
+    <div class="logo-wrap">
+      <div class="logo-icon">⚡</div>
+      <div class="logo-t">EV CHARGE<small>POWERING TOMORROW</small></div>
+    </div>
+    <div>
+      <div class="hero-hl">Powering<br>People.<span class="acc"><br>Protecting<br>Tomorrow.</span></div>
+      <p class="hero-sub">Smart, reliable & sustainable EV charging solutions for a cleaner, greener future.</p>
+      <div class="feat-row" style="margin-top:26px;">
+        <div class="feat-box"><div class="feat-ico">⚡</div><div class="feat-ttl">Fast Charging</div><div class="feat-sub">High speed. Less wait.</div></div>
+        <div class="feat-box"><div class="feat-ico">🛡️</div><div class="feat-ttl">Safe & Secure</div><div class="feat-sub">100% protected payments.</div></div>
+        <div class="feat-box"><div class="feat-ico">🌿</div><div class="feat-ttl">Eco Friendly</div><div class="feat-sub">Zero emissions.</div></div>
+      </div>
+    </div>
+    <div class="stats-row">
+      <div><div class="sv"></div><div class="sl">STATIONS</div></div>
+      <div><div class="sv"></div><div class="sl">USERS</div></div>
+      <div><div class="sv"></div><div class="sl">CHARGES</div></div>
+      <div><div class="sv"></div><div class="sl">SUPPORT</div></div>
+    </div>
+  </div>
+  <div class="lform">
+    <div class="theme-tog">
+      <button class="th-btn on" onclick="setTheme('dark',this)">🌙 Dark</button>
+      <button class="th-btn" onclick="setTheme('light',this)">☀️ Light</button>
+    </div>
+    <h2>Welcome Back ⚡</h2>
+    <p class="form-sub">Log in to continue your green journey</p>
+    <div class="err-box" id="lerr"></div>
+    <div class="ttabs" style="margin-bottom:10px;">
+      <button class="ttab on" id="role-user-btn" onclick="switchAuthRole('user',this)">User Login</button>
+      <button class="ttab" id="role-admin-btn" onclick="switchAuthRole('admin',this)">Admin Login</button>
+    </div>
+    <div id="user-auth-block">
+      <div class="ttabs">
+        <button class="ttab on" onclick="swTab('login',this)">Login</button>
+        <button class="ttab" onclick="swTab('signup',this)">Sign Up</button>
+      </div>
+      <div id="ls-login" class="lsec on">
+        <div class="fg"><span class="fi">✉️</span><input type="text" id="l-ph" placeholder="Enter Email or Phone"></div>
+        <div class="fg"><span class="fi">🔒</span><input type="password" id="l-pw" placeholder="Enter Password"></div>
+        <button class="btn-main" onclick="doUserLogin()">User Login →</button>
+        <div style="margin-top:8px;font-size:12px;text-align:right;">
+          <a onclick="forgotPassword()" style="color:var(--g);cursor:pointer;font-weight:600;">Forgot Password?</a>
+        </div>
+      </div>
+      <div id="ls-signup" class="lsec">
+        <div id="user-signup-form">
+          <div class="fg"><span class="fi">👤</span><input type="text" id="s-name" placeholder="Full Name"></div>
+          <div class="fg"><span class="fi">📱</span><input type="text" id="s-ph" placeholder="Phone Number (+91)"></div>
+          <div class="fg"><span class="fi">✉️</span><input type="email" id="s-em" placeholder="Email Address"></div>
+          <div class="fg">
+            <span class="fi">🧩</span>
+            <select id="s-role">
+              <option value="user">User</option>
+              <option value="mechanic">Mechanic</option>
+              <option value="charger_provider">Charger Provider</option>
+            </select>
+          </div>
+          <div class="fg"><span class="fi">🔒</span><input type="password" id="s-pw" placeholder="Create Password (8+ chars, number & symbol)"></div>
+          <button class="btn-main" onclick="registerUser()">User Signup →</button>
+        </div>
+        <div id="user-otp-verify-form" style="display:none;padding:20px;text-align:center;">
+          <div style="font-size:18px;font-weight:700;margin-bottom:10px;color:var(--tm);">Email Verify Karo</div>
+          <p id="user-otp-email-display" style="color:var(--tt);margin-bottom:20px;font-size:13px;"></p>
+          <div class="err-box" id="user-otp-lerr" style="display:none;margin-bottom:12px;"></div>
+          <input type="text" id="user-otp-input" maxlength="6" placeholder="000000" style="font-size:24px;text-align:center;letter-spacing:8px;padding:12px;width:140px;border:2px solid var(--g);border-radius:8px;background:rgba(0,230,118,.05);color:var(--tm);">
+          <button class="btn-main" style="margin-top:16px;" onclick="verifyUserOTP()">Verify OTP →</button>
+          <div style="font-size:12px;color:var(--tt);margin-top:12px;">
+            <button type="button" style="background:none;border:none;color:var(--g);cursor:pointer;font-weight:600;" onclick="resendUserOTP()">OTP dobara bhejiye</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="admin-auth-block" style="display:none;">
+      <div class="ttabs">
+        <button class="ttab on" onclick="switchAdminAuthTab('login',this)">Admin Login</button>
+        <button class="ttab" onclick="switchAdminAuthTab('signup',this)">Admin Sign Up</button>
+      </div>
+      <div id="admin-login-sec" class="lsec on" style="display:block;">
+        <div class="fg"><span class="fi">🛡️</span><input type="email" id="a-em" placeholder="Admin Email"></div>
+        <div class="fg"><span class="fi">🔒</span><input type="password" id="a-pw" placeholder="Admin Password"></div>
+        <button class="btn-main" onclick="adminLogin()">Admin Login →</button>
+        <div style="font-size:11px;color:var(--tt);margin-top:8px;line-height:1.5;">Wahi email + password jo Admin Sign Up par use kiye.</div>
+      </div>
+      <div id="admin-signup-sec" class="lsec">
+        <div id="admin-signup-form">
+          <div class="fg"><span class="fi">👤</span><input type="text" id="as-name" placeholder="Admin Name (optional)"></div>
+          <div class="fg"><span class="fi">🛡️</span><input type="email" id="as-em" placeholder="Admin Email"></div>
+          <div class="fg"><span class="fi">📱</span><input type="text" id="as-ph" placeholder="Phone (optional)"></div>
+          <div class="fg"><span class="fi">🔒</span><input type="password" id="as-pw" placeholder="Password: 6+ chars, 1 letter & 1 number"></div>
+          <button class="btn-main" onclick="adminRegisterUser()">Admin Sign Up →</button>
+          <div style="font-size:11px;color:var(--tt);margin-top:8px;line-height:1.5;">Email pe OTP aayega. Verify karne ke baad login kar sakte ho.</div>
+        </div>
+        <div id="admin-otp-verify-form" style="display:none;padding:20px;text-align:center;">
+          <div style="font-size:18px;font-weight:700;margin-bottom:10px;color:var(--tm);">Email Verify Karo</div>
+          <p id="admin-otp-email-display" style="color:var(--tt);margin-bottom:20px;font-size:13px;"></p>
+          <div class="err-box" id="admin-otp-lerr" style="display:none;margin-bottom:12px;"></div>
+          <input type="text" id="admin-otp-input" maxlength="6" placeholder="000000" style="font-size:24px;text-align:center;letter-spacing:8px;padding:12px;width:140px;border:2px solid var(--g);border-radius:8px;background:rgba(0,230,118,.05);color:var(--tm);">
+          <button class="btn-main" style="margin-top:16px;" onclick="verifyAdminOTP()">Verify OTP →</button>
+          <div style="font-size:12px;color:var(--tt);margin-top:12px;">
+            <button type="button" style="background:none;border:none;color:var(--g);cursor:pointer;font-weight:600;" onclick="resendAdminOTP()">OTP dobara bhejiye</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:18px;font-size:13px;color:var(--tt);">
+      Need help? <a onclick="showToast('Opening support...')" style="color:var(--g);cursor:pointer;font-weight:600;">Contact Support</a>
+    </div>
+    <p style="text-align:center;margin-top:14px;font-size:12px;color:var(--tt);">
+      <button type="button" class="btn-guest-find" onclick="exploreStationsWithoutLogin()">Map par stations dekhein (bina login)</button>
+    </p>
+  </div>
+</div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dash">
+<nav class="nav">
+  <div class="nav-logo">
+    <div class="nav-logo-icon">⚡</div>
+    <div class="nav-logo-t">EV CHARGE<small>POWERING TOMORROW</small></div>
+  </div>
+  <div class="nav-links">
+    <button class="nl on" onclick="goPage('home',this)">Home</button>
+    <button class="nl" onclick="goPage('find',this)" id="nav-find-btn">Find Stations</button>
+    <button class="nl" onclick="goPage('mechanics',this)" id="nav-mechanics-btn">Nearby Mechanics</button>
+    <button class="nl" onclick="goPage('emergency-charger',this)" id="nav-emergency-charger-btn">Emergency Charger</button>
+    <button class="nl" onclick="goPage('book',this)" id="nav-book-btn">Book Slot</button>
+    <button class="nl" onclick="goPage('bookings',this)">My Bookings</button>
+    <button class="nl" onclick="goPage('booking-history',this)" id="nav-booking-history-btn">Booking History</button>
+    <button class="nl" onclick="goPage('wallet',this)">Wallet</button>
+    <button class="nl" onclick="goPage('game',this)">🎮 Games</button>
+    <button class="nl" id="nav-admin-btn" onclick="goPage('admin',this)">Admin</button>
+    <button class="nl" onclick="goPage('emergency-support',this)" id="nav-emergency-support-btn">Emergency Support</button>
+    <button class="nl" onclick="goPage('support',this)">Support</button>
+  </div>
+  <div class="nav-right">
+    <div class="db-status" id="db-status">DB checking…</div>
+    <div class="ni-btn" id="theme-dash-btn" onclick="toggleTheme()" title="Toggle theme">🌙</div>
+    <div class="ni-btn" onclick="toggleNotif()">🔔<div class="n-badge" id="n-count">3</div></div>
+    <div class="u-chip">
+      <div class="u-av" id="u-av">AK</div>
+      <div><div class="u-name" id="u-name">Om Yadav</div>
+    </div>
+    <button class="btn-out" onclick="doLogout()">Logout</button>
+  </div>
+</nav>
+
+<!-- NOTIF -->
+<div class="notif-pan" id="notif-pan">
+  <div class="np-t">🔔 Notifications</div>
+  <div class="ni"><div class="nd"></div><div><div class="nt">Booking confirmed at GreenTech – 22 May, 10:00 AM</div><div class="ntm">2 min ago</div></div></div>
+  <div class="ni"><div class="nd"></div><div><div class="nt">₹780 deducted for last charging session</div><div class="ntm">1 hour ago</div></div></div>
+  <div class="ni"><div class="nd"></div><div><div class="nt">VoltX Power Hub slot available now!</div><div class="ntm">3 hours ago</div></div></div>
+</div>
+
+<!-- HOME -->
+<div class="page on" id="page-home">
+  <div class="hero-ban">
+    <div>
+      <div class="hh1">Smart Charging<br>for a <span class="g">Better Future</span></div>
+      <p class="htag">Find nearby EV charging stations, book your slot<br>in advance and charge hassle-free.</p>
+      <div class="srch-bar">
+        <div class="srch-wrap">
+          <span class="srch-ico">📍</span>
+          <input type="text" id="loc-in" placeholder="Enter your location" value="MP Nagar, Bhopal">
+        </div>
+        <button class="btn-srch" type="button" onclick="doSearch()">Search →</button>
+      </div>
+      <div class="feat-bags">
+        <div class="fbag"><div class="fbi">⚡</div><div class="fbt"><div class="ftl">Live Availability</div><div class="fsl">Real-time status</div></div></div>
+        <div class="fbag"><div class="fbi">📅</div><div class="fbt"><div class="ftl">Advance Booking</div><div class="fsl">Book your slot</div></div></div>
+        <div class="fbag"><div class="fbi">🛡️</div><div class="fbt"><div class="ftl">Secure & Safe</div><div class="fsl">Verified stations</div></div></div>
+        <div class="fbag"><div class="fbi">🌿</div><div class="fbt"><div class="ftl">Eco Friendly</div><div class="fsl">Go green</div></div></div>
+      </div>
+    </div>
+    <div class="cw">
+      <div class="cring"><canvas id="cring-c" width="70" height="70"></canvas><span>80%</span></div>
+      <div>
+        <div style="font-size:11px;color:var(--tt);">Charging</div>
+        <div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:700;">~25 min</div>
+        <div style="font-size:11px;color:var(--tt);">About 25 min left</div>
+      </div>
+    </div>
+  </div>
+    <div class="hgrid">
+    <div class="card">
+      <div class="ch"><span class="sec-h"><span class="sec-num">01</span><span class="ct">Nearby Stations</span></span><span class="va" onclick="goPage('find',null)">View All</span></div>
+      <div style="display:flex;justify-content:center;padding:12px;">
+        <img src="https://www.servotech.in/blog/wp-content/uploads/2022/12/The-Ultimate-Guide-to-EV-Charging.jpg" alt="EV Charging" style="width:100%;max-width:420px;border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.5);"/>
+      </div>
+      <div style="text-align:center;color:var(--tt);font-size:13px;margin-top:6px;">Discover live stations using the search or open the Find page.</div>
+    </div>
+    <div class="card" style="padding:0;overflow:hidden;">
+      <div id="home-map" class="map-c" style="height:100%;min-height:340px;"></div>
+    </div>
+    <div>
+      <div class="card" style="margin-bottom:16px;">
+        <div class="ch"><span class="sec-h"><span class="sec-num">02</span><span class="ct">Next Booking</span></span><span class="va" onclick="goPage('bookings',null)">View All</span></div>
+        <div class="bprev">
+          <div class="bpimg">⚡</div>
+          <div style="flex:1">
+            <div style="display:flex;justify-content:space-between;align-items:start;">
+              <div class="bpn">GreenTech Station</div><span class="badge con">Confirmed</span>
+            </div>
+            <div class="bpt">📅 <span>22 May 2024</span></div>
+            <div class="bpt">🕙 <span>10:00 AM – 11:00 AM</span></div>
+            <div class="bpa">
+              <button class="btn-det" onclick="showToast('Opening details...')">Details</button>
+              <button class="btn-nav" onclick="startNav()">🧭 Navigate</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ch"><span class="sec-h"><span class="sec-num">03</span><span class="ct">Charging Stats</span></span><span class="va">This Month ▾</span></div>
+        <div class="donut-w">
+          <div class="dnut"><canvas id="donut-c" width="76" height="76"></canvas><span>68</span></div>
+          <div class="sl-list">
+            <div class="slr"><span class="slrl">📈 Sessions</span><span class="slrv">6</span></div>
+            <div class="slr"><span class="slrl">🛣️ Distance</span><span class="slrv">310 km</span></div>
+            <div class="slr"><span class="slrl">₹ Spent</span><span class="slrv">₹780</span></div>
+          </div>
+        </div>
+        <div style="font-size:11px;color:var(--tt);margin-top:10px;text-align:center;">kWh Total Energy</div>
+      </div>
+    </div>
+  </div>
+  <div class="bstrip">
+    <div class="bsi"><div class="bsi-ico">⚡</div><div><div class="bsi-t">Lightning Fast</div><div class="bsi-s">DC Fast</div></div></div>
+    <div class="bsi"><div class="bsi-ico">🌐</div><div><div class="bsi-t">Wide Network</div><div class="bsi-s">1000+ Stations</div></div></div>
+    <div class="bsi"><div class="bsi-ico">🏷️</div><div><div class="bsi-t">Best Prices</div><div class="bsi-s">Competitive</div></div></div>
+    <div class="bsi"><div class="bsi-ico">🎧</div><div><div class="bsi-t">24/7 Support</div><div class="bsi-s">Always here</div></div></div>
+    <div class="bsi cta" onclick="showToast('Opening Refer & Earn! 🎁')"><div class="bsi-ico">🎁</div><div><div class="bsi-t">Refer & Earn</div><div class="bsi-s">Earn rewards!</div></div><div class="bsi-arr">→</div></div>
+  </div>
+</div>
+
+<!-- FIND STATIONS -->
+<div class="page" id="page-find">
+  <div class="find-shell">
+    <section class="find-hero-card" aria-labelledby="find-main-title">
+      <div class="find-hero-grid">
+        <div class="find-hero-copy">
+          <p class="find-kicker">Live map · smart search</p>
+          <h1 id="find-main-title" class="find-title">Charging stations dhoondo</h1>
+          <p class="find-lead">Shehar, area ya landmark likho — map aur list us hisaab se update ho jayegi. Neeche filters se range aur charger type narrow karo.</p>
+        </div>
+        <div class="find-hero-search">
+          <label class="find-label" for="find-location-search">Aap kahan charge karna chahte ho?</label>
+          <div class="find-search-row-adv">
+            <span class="find-input-ico" aria-hidden="true">🔍</span>
+            <input type="search" id="find-location-search" class="find-search-input-adv" placeholder="jaise: Cyber City Gurugram, Andheri Mumbai, MP Nagar Bhopal…" autocomplete="street-address" enterkeyhint="search">
+            <div class="find-search-actions">
+              <button type="button" class="find-btn-adv find-btn-adv-primary" onclick="runFindLocationSearch()">Search</button>
+              <button type="button" class="find-btn-adv find-btn-adv-accent" onclick="useMyLocationToFindStations()">Near me</button>
+            </div>
+            <div id="find-loading-indicator" class="find-search-spinner" style="display:none" aria-hidden="true"></div>
+          </div>
+          <p id="find-resolved-label" class="find-resolved" aria-live="polite"></p>
+          <div id="find-suggest-wrap" class="find-suggest-wrap"></div>
+          <div class="find-quick-tags" role="group" aria-label="Popular cities">
+            <span class="find-tag" role="button" tabindex="0" onclick="applyFindQuickCity('Bhopal MP Nagar')">Bhopal</span>
+            <span class="find-tag" role="button" tabindex="0" onclick="applyFindQuickCity('Connaught Place New Delhi')">Delhi</span>
+            <span class="find-tag" role="button" tabindex="0" onclick="applyFindQuickCity('Cyber City Gurugram')">Gurugram</span>
+            <span class="find-tag" role="button" tabindex="0" onclick="applyFindQuickCity('BKC Mumbai')">Mumbai</span>
+            <span class="find-tag" role="button" tabindex="0" onclick="applyFindQuickCity('Indiranagar Bengaluru')">Bengaluru</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="find-body-grid">
+      <aside class="find-rail">
+        <div class="find-filters-card find-filters-card-adv">
+          <div class="find-filters-head">Filters</div>
+          <div class="find-filter-block">
+            <label class="find-filter-lbl">Radius: <strong id="find-distance-display">10</strong> km</label>
+            <input type="range" id="find-distance-slider" min="1" max="50" value="10" oninput="updateFindDistanceDisplay(this)" class="find-range">
+          </div>
+          <div class="find-filter-block">
+            <span class="find-filter-lbl">Charger type</span>
+            <div class="chips find-chips">
+              <span class="chip on" data-filter="DC Fast" onclick="toggleFindFilter(this,'charger')">DC Fast</span>
+              <span class="chip on" data-filter="AC Level 2" onclick="toggleFindFilter(this,'charger')">AC L2</span>
+              <span class="chip on" data-filter="Supercharger" onclick="toggleFindFilter(this,'charger')">Super</span>
+              <span class="chip on" data-filter="AC Slow" onclick="toggleFindFilter(this,'charger')">AC Slow</span>
+            </div>
+          </div>
+          <div class="find-filter-block">
+            <span class="find-filter-lbl">Availability</span>
+            <div class="chips find-chips">
+              <span class="chip on" data-filter="available" onclick="toggleFindFilter(this,'availability')">Available</span>
+              <span class="chip on" data-filter="limited" onclick="toggleFindFilter(this,'availability')">Limited</span>
+              <span class="chip on" data-filter="full" onclick="toggleFindFilter(this,'availability')">Full</span>
+            </div>
+          </div>
+          <div class="find-filter-block">
+            <label class="find-filter-lbl">Max price: ₹<strong id="find-price-display">500</strong>/unit</label>
+            <input type="range" id="find-price-slider" min="10" max="500" value="500" oninput="updateFindPriceDisplay(this)" class="find-range">
+          </div>
+          <button type="button" class="find-btn-adv find-btn-adv-block" onclick="applyFindFilters()">Apply filters</button>
+        </div>
+
+        <div class="find-results-head">
+          <span class="find-results-title">Stations <em id="find-results-count">0</em></span>
+          <select id="find-sort-dropdown" class="find-sort-select" onchange="sortFindStations(this.value)">
+            <option value="distance">Nearest</option>
+            <option value="price">Cheapest</option>
+            <option value="availability">Most slots</option>
+            <option value="rating">Top rated</option>
+          </select>
+        </div>
+        <div id="find-results-list" class="find-results-list"></div>
+        <div id="find-empty-state" class="find-empty-state" style="display:none">
+          <div class="find-empty-ico">🔍</div>
+          <div class="find-empty-title">Koi station filter ke andar nahi mila</div>
+          <p class="find-empty-hint">Radius badhao, charger chips check karo, ya koi aur location search karo.</p>
+        </div>
+        <div id="find-loading-state" class="find-loading-state" style="display:none">
+          <div class="find-loading-spin"></div>
+          <p>Stations load ho rahe hain…</p>
+        </div>
+      </aside>
+
+      <div class="find-map-stage">
+        <div id="find-map" class="find-map-el"></div>
+        <div class="find-map-toolbar">
+          <button type="button" class="find-map-tool" onclick="findMapZoomIn()" title="Zoom in">+</button>
+          <button type="button" class="find-map-tool" onclick="findMapZoomOut()" title="Zoom out">−</button>
+          <button type="button" class="find-map-tool find-map-tool-wide" onclick="findMapCenter()" title="Fit stations">Fit</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- BOOK SLOT -->
+<div class="page" id="page-book">
+  <div class="book-shell">
+    <section class="book-hero-loc" aria-labelledby="book-title">
+      <div class="book-hero-copy">
+        <p class="book-kicker">Real map · OpenStreetMap · Supabase stations</p>
+        <h1 id="book-title" class="book-title">Book charging slot</h1>
+        <p class="book-lead">Pehle apna area dhoondo — map par EV stations ke popups khulenge. Phir station chuno, date &amp; time fix karo.</p>
+      </div>
+      <div class="book-loc-panel">
+        <label class="book-loc-label" for="booking-location-search">Kahan charge karna hai?</label>
+        <div class="book-loc-row">
+          <span class="book-loc-ico" aria-hidden="true">📍</span>
+          <input type="search" id="booking-location-search" class="book-loc-input" placeholder="jaise: Indiranagar Bengaluru, Sector 18 Noida…" autocomplete="street-address" enterkeyhint="search">
+          <div class="book-loc-actions">
+            <button type="button" class="book-loc-btn book-loc-btn-pri" onclick="runBookingLocationSearch()">Search area</button>
+            <button type="button" class="book-loc-btn book-loc-btn-sec" onclick="useBookingMyLocation()">Near me</button>
+          </div>
+        </div>
+        <p id="booking-resolved-label" class="book-resolved" aria-live="polite"></p>
+        <div id="booking-suggest-wrap" class="book-suggest-wrap"></div>
+      </div>
+    </section>
+
+    <div class="book-body">
+      <div class="book-map-panel">
+        <div class="book-map-head"><span>Live stations on map</span><span class="book-map-hint">Marker dabao → popup</span></div>
+        <div id="book-map" class="book-map-el"></div>
+        <div class="book-map-tools">
+          <button type="button" class="book-map-tbtn" onclick="if(bookMap){bookMap.zoomIn();}">+</button>
+          <button type="button" class="book-map-tbtn" onclick="if(bookMap){bookMap.zoomOut();}">−</button>
+        </div>
+      </div>
+
+      <div class="book-col-stack">
+        <div class="card booking-browser-card">
+          <div class="ch" style="margin-bottom:13px;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+            <span class="sec-h"><span class="sec-num">02</span><span class="ct">Select station</span></span>
+            <span class="bk-count" id="booking-station-count">0 stations</span>
+          </div>
+          <div class="booking-search-row">
+            <input id="booking-station-search" type="search" placeholder="List me filter: naam, area, charger…" oninput="filterBookingStations()">
+            <select id="booking-station-sort" onchange="filterBookingStations()">
+              <option value="distance">Nearest</option>
+              <option value="price">Cheapest</option>
+              <option value="availability">Most slots</option>
+              <option value="name">A–Z</option>
+            </select>
+          </div>
+          <div class="booking-filter-row">
+            <button class="bk-pill on" data-bk-filter="all" onclick="setBookingQuickFilter(this,'all')">All</button>
+            <button class="bk-pill" data-bk-filter="dc" onclick="setBookingQuickFilter(this,'dc')">DC Fast</button>
+            <button class="bk-pill" data-bk-filter="ac" onclick="setBookingQuickFilter(this,'ac')">AC</button>
+            <button class="bk-pill" data-bk-filter="available" onclick="setBookingQuickFilter(this,'available')">Available</button>
+          </div>
+          <div id="station-list" class="station-list booking-station-grid"></div>
+        </div>
+
+        <div class="cal-card">
+          <div class="cal-hdr">
+            <button class="cal-nav" onclick="chgMonth(-1)">‹</button>
+            <div class="cal-mo" id="cal-mo">May 2024</div>
+            <button class="cal-nav" onclick="chgMonth(1)">›</button>
+          </div>
+          <div class="cal-g" id="cal-g"></div>
+          <div class="tslots">
+            <div class="tst">Time Slots – <span id="sel-date-lbl">Select a date</span></div>
+            <div class="slg" id="slots-g">
+              <div class="slot free" onclick="selSlot(this)">9:00 AM</div>
+              <div class="slot free" onclick="selSlot(this)">10:00 AM</div>
+              <div class="slot bkd">11:00 AM</div>
+              <div class="slot free" onclick="selSlot(this)">12:00 PM</div>
+              <div class="slot free" onclick="selSlot(this)">1:00 PM</div>
+              <div class="slot bkd">2:00 PM</div>
+              <div class="slot free" onclick="selSlot(this)">3:00 PM</div>
+              <div class="slot free" onclick="selSlot(this)">4:00 PM</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="sum-card booking-summary-card">
+        <div class="ch" style="margin-bottom:14px;"><span class="sec-h"><span class="sec-num">03</span><span class="ct">Booking Summary</span></span></div>
+        <div class="sums">
+          <div class="sumi">⚡</div>
+          <div><div style="font-weight:600;font-size:14px;" id="sum-sta">Select a station</div><div class="sm" id="sum-addr">Map ya list se chuno</div></div>
+        </div>
+        <div class="sumr"><span class="suml">📅 Date</span><span class="sumv" id="sum-date">Select date</span></div>
+        <div class="sumr"><span class="suml">🕙 Time</span><span class="sumv" id="sum-time">Select slot</span></div>
+        <div class="sumr"><span class="suml">⚡ Charger</span><span class="sumv" id="sum-charger">Select station</span></div>
+        <div class="sumr"><span class="suml">🔌 Slots</span><span class="sumv" id="sum-slots">—</span></div>
+        <div class="sumr"><span class="suml">₹ Est. Cost</span><span class="sumv g" id="sum-cost">—</span></div>
+        <div class="sumr"><span class="suml">💳 Payment</span><span class="sumv">Wallet / Card</span></div>
+        <button class="btn-conf" onclick="confirmBooking()">✓ Confirm Booking</button>
+        <p style="font-size:11px;color:var(--tt);margin-top:11px;text-align:center;">Free cancellation up to 30 min before slot</p>
+      </aside>
+    </div>
+  </div>
+</div>
+
+<!-- MY BOOKINGS -->
+<div class="page" id="page-bookings">
+  <div class="pg-hdr"><h1>My Bookings</h1><p>Track and manage your charging sessions</p></div>
+  <div class="btabs">
+    <button class="btab on" onclick="swBTab(this,'upcoming')">Upcoming</button>
+    <button class="btab" onclick="swBTab(this,'completed')">Completed</button>
+    <button class="btab" onclick="swBTab(this,'cancelled')">Cancelled</button>
+  </div>
+  <div class="bkg-grid" id="bkg-grid"></div>
+</div>
+
+<!-- WALLET -->
+<div class="page" id="page-wallet">
+  <div class="pg-hdr"><h1>My Wallet</h1><p>Manage your balance and transactions</p></div>
+  <div class="wal-grid">
+    <div>
+      <div class="w-card">
+        <div class="wlbl">TOTAL BALANCE</div>
+        <div class="wbal"><sub>₹</sub>1,240<span style="font-size:18px;font-weight:400;color:var(--tt)">.00</span></div>
+        <div class="wusr">Aman Kumar · Premium Account</div>
+        <div class="wacts">
+          <button class="wb pri" onclick="showAddMoney()">+ Add Money</button>
+          <button class="wb out" onclick="showToast('↗ Transfer initiated!')">↗ Transfer</button>
+          <button class="wb out" onclick="showToast('📥 Downloading statement...')">📥 Statement</button>
+        </div>
+      </div>
+      <div class="txl">
+        <div class="ch" style="margin-bottom:14px;"><span class="ct">Transaction History</span><span class="va">All ▾</span></div>
+        <div class="txi"><div class="txic cr">💳</div><div><div class="txn">Wallet Recharge</div><div class="txd">28 Apr 2026 · 10:32 AM</div></div><div class="txa cr">+₹500</div></div>
+        <div class="txi"><div class="txic db">⚡</div><div><div class="txn">GreenTech Station</div><div class="txd">22 Apr 2026</div></div><div class="txa db">−₹180</div></div>
+        <div class="txi"><div class="txic db">⚡</div><div><div class="txn">VoltX Power Hub</div><div class="txd">18 Apr 2026</div></div><div class="txa db">−₹210</div></div>
+        <div class="txi"><div class="txic cr">🎁</div><div><div class="txn">Referral Bonus</div><div class="txd">15 Apr 2026</div></div><div class="txa cr">+₹150</div></div>
+        <div class="txi"><div class="txic cr">💳</div><div><div class="txn">Wallet Recharge</div><div class="txd">5 Apr 2026</div></div><div class="txa cr">+₹1,000</div></div>
+      </div>
+    </div>
+    <div>
+      <div class="wstats">
+        <div class="ct" style="margin-bottom:14px;">Spending Overview</div>
+        <div class="stbox"><div><div class="stbl">This Month</div><div class="stbv">₹610</div></div><div>📊</div></div>
+        <div class="stbox"><div><div class="stbl">Total Saved (vs petrol)</div><div class="stbv">₹3,400</div></div><div>🌿</div></div>
+        <div class="stbox"><div><div class="stbl">Reward Points</div><div class="stbv">2,450 pts</div></div><div>🏆</div></div>
+        <div style="margin-top:14px;padding:14px;background:rgba(0,230,118,.06);border:1px solid rgba(0,230,118,.12);border-radius:var(--r);">
+          <div style="font-size:12px;color:var(--tt);margin-bottom:8px;">Add Money via</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;">
+            <button onclick="showToast('📱 UPI opened!')" style="padding:10px;border:1px solid var(--bd);border-radius:8px;background:transparent;color:var(--tm);font-size:12px;cursor:pointer;font-family:'DM Sans',sans-serif;">📱 UPI</button>
+            <button onclick="showToast('💳 Card payment opened!')" style="padding:10px;border:1px solid var(--bd);border-radius:8px;background:transparent;color:var(--tm);font-size:12px;cursor:pointer;font-family:'DM Sans',sans-serif;">💳 Card</button>
+            <button onclick="showToast('🏦 Net Banking opened!')" style="padding:10px;border:1px solid var(--bd);border-radius:8px;background:transparent;color:var(--tm);font-size:12px;cursor:pointer;font-family:'DM Sans',sans-serif;">🏦 Net Banking</button>
+            <button onclick="showToast('🔁 Wallet transfer!')" style="padding:10px;border:1px solid var(--bd);border-radius:8px;background:transparent;color:var(--tm);font-size:12px;cursor:pointer;font-family:'DM Sans',sans-serif;">🔁 Transfer</button>
+          </div>
+        </div>
+        <div style="margin-top:16px;">
+          <div style="font-size:12px;font-weight:600;margin-bottom:12px;color:var(--tt);">Monthly Spending (₹)</div>
+          <canvas id="wallet-chart" width="320" height="140"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 🎮 5 MINI GAMES -->
+<div class="page" id="page-game">
+  <div class="pg-hdr"><h1>🎮 EV Game Zone</h1><p>Play 5 mini games while your car charges!</p></div>
+  <div class="game-tabs">
+    <button class="gtab on" onclick="switchGame('tap',this)">⚡ Tap Charge</button>
+    <button class="gtab" onclick="switchGame('memory',this)">🧠 Memory Match</button>
+    <button class="gtab" onclick="switchGame('quiz',this)">❓ EV Quiz</button>
+    <button class="gtab" onclick="switchGame('snake',this)">🐍 Charge Snake</button>
+    <button class="gtab" onclick="switchGame('typing',this)">⌨️ Speed Type</button>
+  </div>
+
+  <!-- GAME 1: TAP CHARGE -->
+  <div class="game-panel on" id="gpanel-tap">
+    <div class="game-wrap">
+      <div class="game-area">
+        <div class="game-score-bar" style="width:100%;max-width:420px;">
+          <div class="gsb"><div class="gsb-v" id="g-score">0</div><div class="gsb-l">Score</div></div>
+          <div class="gsb"><div class="gsb-v" id="g-lvl">1</div><div class="gsb-l">Level</div></div>
+          <div class="gsb"><div class="gsb-v" id="g-time">30</div><div class="gsb-l">Secs</div></div>
+          <div class="gsb"><div class="gsb-v" id="g-combo">1x</div><div class="gsb-l">Combo</div></div>
+        </div>
+        <div id="game-start-screen" style="text-align:center;">
+          <div style="font-size:60px;margin-bottom:16px;animation:glo 2s infinite;">⚡</div>
+          <h2 style="font-size:24px;font-weight:800;margin-bottom:10px;">Tap Charge!</h2>
+          <p style="color:var(--tt);font-size:13px;margin-bottom:20px;max-width:280px;">Tap the glowing cells! Miss 3 and it's game over!</p>
+          <button class="btn-game" onclick="startTapGame()">▶ Start</button>
+        </div>
+        <div id="game-play-screen" style="display:none;text-align:center;">
+          <div class="game-grid" id="game-grid"></div>
+          <div id="miss-hearts" style="margin-top:10px;font-size:18px;"></div>
+        </div>
+        <div id="game-over-screen" style="display:none;text-align:center;">
+          <div style="font-size:50px;margin-bottom:12px;">🏆</div>
+          <h2 style="font-size:24px;font-weight:800;margin-bottom:8px;">Game Over!</h2>
+          <div style="font-family:'Syne',sans-serif;font-size:40px;font-weight:900;color:var(--g);" id="final-score">0</div>
+          <div style="color:var(--tt);font-size:13px;margin-bottom:16px;">Level <span id="final-lvl">1</span></div>
+          <button class="btn-game" onclick="startTapGame()">🔄 Play Again</button>
+        </div>
+      </div>
+      <div class="game-info">
+        <div class="ct" style="margin-bottom:12px;">🏆 Leaderboard</div>
+        <div class="leaderboard" id="tap-lb"></div>
+        <div style="margin-top:16px;padding:12px;background:rgba(0,230,118,.07);border:1px solid rgba(0,230,118,.15);border-radius:var(--r);">
+          <div style="font-size:11px;font-weight:700;color:var(--g);margin-bottom:6px;">Rules</div>
+          <div style="font-size:11px;color:var(--tt);line-height:1.8;">⚡ Tap glowing cells<br>💥 Miss 3 = Game over<br>🔗 Chain = Combo bonus<br>🚀 Level up at 100 pts</div>
+        </div>
+        <div style="margin-top:12px;text-align:center;">
+          <div style="font-size:11px;color:var(--tt);">Your Best</div>
+          <div style="font-family:'Syne',sans-serif;font-size:26px;font-weight:800;color:var(--g);" id="best-score">0</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GAME 2: MEMORY MATCH -->
+  <div class="game-panel" id="gpanel-memory">
+    <div class="game-wrap">
+      <div class="game-area">
+        <div class="game-score-bar" style="width:100%;max-width:420px;">
+          <div class="gsb"><div class="gsb-v" id="mem-pairs">0</div><div class="gsb-l">Pairs</div></div>
+          <div class="gsb"><div class="gsb-v" id="mem-moves">0</div><div class="gsb-l">Moves</div></div>
+          <div class="gsb"><div class="gsb-v" id="mem-time">0</div><div class="gsb-l">Seconds</div></div>
+        </div>
+        <div id="mem-start" style="text-align:center;">
+          <div style="font-size:60px;margin-bottom:16px;">🧠</div>
+          <h2 style="font-size:24px;font-weight:800;margin-bottom:10px;">Memory Match</h2>
+          <p style="color:var(--tt);font-size:13px;margin-bottom:20px;max-width:280px;">Find all matching EV icon pairs! Flip 2 cards at a time.</p>
+          <button class="btn-game" onclick="startMemory()">▶ Start</button>
+        </div>
+        <div id="mem-play" style="display:none;">
+          <div class="mem-grid" id="mem-grid"></div>
+        </div>
+        <div id="mem-win" style="display:none;text-align:center;">
+          <div style="font-size:50px;margin-bottom:12px;">🎉</div>
+          <h2 style="font-size:24px;font-weight:800;margin-bottom:8px;">You Won!</h2>
+          <div style="color:var(--tt);font-size:14px;margin-bottom:16px;">Completed in <span id="mem-fin-moves" style="color:var(--g);font-weight:700;">0</span> moves & <span id="mem-fin-time" style="color:var(--g);font-weight:700;">0</span>s</div>
+          <button class="btn-game" onclick="startMemory()">🔄 Play Again</button>
+        </div>
+      </div>
+      <div class="game-info">
+        <div class="ct" style="margin-bottom:12px;">How to Play</div>
+        <div style="font-size:12px;color:var(--tt);line-height:2;">🃏 Flip cards to reveal icons<br>🔍 Find matching pairs<br>✅ Match all 8 pairs to win<br>🏆 Fewer moves = better score</div>
+        <div style="margin-top:14px;padding:12px;background:rgba(0,230,118,.07);border:1px solid rgba(0,230,118,.15);border-radius:var(--r);">
+          <div style="font-size:11px;color:var(--tt);">Best (fewest moves)</div>
+          <div style="font-family:'Syne',sans-serif;font-size:26px;font-weight:800;color:var(--g);" id="mem-best">—</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GAME 3: EV QUIZ -->
+  <div class="game-panel" id="gpanel-quiz">
+    <div class="game-wrap">
+      <div class="game-area">
+        <div class="game-score-bar" style="width:100%;max-width:420px;">
+          <div class="gsb"><div class="gsb-v" id="q-score">0</div><div class="gsb-l">Score</div></div>
+          <div class="gsb"><div class="gsb-v" id="q-num">0/10</div><div class="gsb-l">Question</div></div>
+          <div class="gsb"><div class="gsb-v" id="q-streak">0🔥</div><div class="gsb-l">Streak</div></div>
+        </div>
+        <div id="quiz-start" style="text-align:center;">
+          <div style="font-size:60px;margin-bottom:16px;">❓</div>
+          <h2 style="font-size:24px;font-weight:800;margin-bottom:10px;">EV Knowledge Quiz</h2>
+          <p style="color:var(--tt);font-size:13px;margin-bottom:20px;max-width:280px;">10 questions about electric vehicles, charging & green energy. How much do you know?</p>
+          <button class="btn-game" onclick="startQuiz()">▶ Start Quiz</button>
+        </div>
+        <div id="quiz-play" style="display:none;width:100%;max-width:460px;text-align:center;">
+          <div class="quiz-prog" id="quiz-prog" style="justify-content:center;"></div>
+          <div class="quiz-q" id="quiz-q"></div>
+          <div class="quiz-opts" id="quiz-opts"></div>
+          <div id="quiz-feedback" style="margin-top:14px;font-size:13px;font-weight:600;min-height:20px;"></div>
+        </div>
+        <div id="quiz-end" style="display:none;text-align:center;">
+          <div style="font-size:50px;margin-bottom:12px;">🎓</div>
+          <h2 style="font-size:24px;font-weight:800;margin-bottom:6px;">Quiz Complete!</h2>
+          <div style="font-family:'Syne',sans-serif;font-size:42px;font-weight:900;color:var(--g);" id="quiz-final">0/10</div>
+          <div id="quiz-grade" style="font-size:14px;color:var(--tt);margin-bottom:16px;"></div>
+          <button class="btn-game" onclick="startQuiz()">🔄 Try Again</button>
+        </div>
+      </div>
+      <div class="game-info">
+        <div class="ct" style="margin-bottom:12px;">Quiz Facts</div>
+        <div style="font-size:12px;color:var(--tt);line-height:2;">⚡ 10 EV questions<br>✅ +10 pts per correct<br>🔥 Streak bonus x2<br>🎓 EV expert at 80+</div>
+        <div style="margin-top:14px;padding:12px;background:rgba(0,230,118,.07);border:1px solid rgba(0,230,118,.15);border-radius:var(--r);">
+          <div style="font-size:11px;color:var(--tt);">Best Score</div>
+          <div style="font-family:'Syne',sans-serif;font-size:26px;font-weight:800;color:var(--g);" id="quiz-best">—</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GAME 4: SNAKE -->
+  <div class="game-panel" id="gpanel-snake">
+    <div class="game-wrap">
+      <div class="game-area">
+        <div class="game-score-bar" style="width:100%;max-width:420px;">
+          <div class="gsb"><div class="gsb-v" id="snake-score">0</div><div class="gsb-l">Score</div></div>
+          <div class="gsb"><div class="gsb-v" id="snake-len">3</div><div class="gsb-l">Length</div></div>
+          <div class="gsb"><div class="gsb-v" id="snake-lvl">1</div><div class="gsb-l">Level</div></div>
+        </div>
+        <div id="snake-start" style="text-align:center;">
+          <div style="font-size:60px;margin-bottom:16px;">🐍</div>
+          <h2 style="font-size:24px;font-weight:800;margin-bottom:10px;">Charge Snake</h2>
+          <p style="color:var(--tt);font-size:13px;margin-bottom:20px;max-width:280px;">Eat ⚡ batteries to grow! Use arrow keys or on-screen buttons.</p>
+          <button class="btn-game" onclick="startSnake()">▶ Start</button>
+        </div>
+        <div id="snake-play" style="display:none;text-align:center;">
+          <canvas id="snake-canvas" width="320" height="320"></canvas>
+          <div class="snake-controls">
+            <div></div>
+            <div class="sc-btn" onclick="snakeDir(0,-1)">▲</div>
+            <div></div>
+            <div class="sc-btn" onclick="snakeDir(-1,0)">◀</div>
+            <div class="sc-btn" onclick="snakeDir(0,0)" style="font-size:14px;font-family:'DM Sans',sans-serif;">⏸</div>
+            <div class="sc-btn" onclick="snakeDir(1,0)">▶</div>
+            <div></div>
+            <div class="sc-btn" onclick="snakeDir(0,1)">▼</div>
+            <div></div>
+          </div>
+        </div>
+        <div id="snake-over" style="display:none;text-align:center;">
+          <div style="font-size:50px;margin-bottom:12px;">💥</div>
+          <h2 style="font-size:24px;font-weight:800;margin-bottom:6px;">Game Over!</h2>
+          <div style="font-family:'Syne',sans-serif;font-size:40px;font-weight:900;color:var(--g);" id="snake-final">0</div>
+          <button class="btn-game" onclick="startSnake()">🔄 Play Again</button>
+        </div>
+      </div>
+      <div class="game-info">
+        <div class="ct" style="margin-bottom:12px;">Controls</div>
+        <div style="font-size:12px;color:var(--tt);line-height:2;">⬆️ Arrow Up / W<br>⬇️ Arrow Down / S<br>⬅️ Arrow Left / A<br>➡️ Arrow Right / D<br>Or use on-screen buttons</div>
+        <div style="margin-top:14px;padding:12px;background:rgba(0,230,118,.07);border:1px solid rgba(0,230,118,.15);border-radius:var(--r);">
+          <div style="font-size:11px;color:var(--tt);">High Score</div>
+          <div style="font-family:'Syne',sans-serif;font-size:26px;font-weight:800;color:var(--g);" id="snake-best">0</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GAME 5: SPEED TYPING -->
+  <div class="game-panel" id="gpanel-typing">
+    <div class="game-wrap">
+      <div class="game-area">
+        <div class="game-score-bar" style="width:100%;max-width:420px;">
+          <div class="gsb"><div class="gsb-v" id="type-score">0</div><div class="gsb-l">Score</div></div>
+          <div class="gsb"><div class="gsb-v" id="type-wpm">0</div><div class="gsb-l">WPM</div></div>
+          <div class="gsb"><div class="gsb-v" id="type-time">30</div><div class="gsb-l">Secs</div></div>
+        </div>
+        <div id="type-start" style="text-align:center;">
+          <div style="font-size:60px;margin-bottom:16px;">⌨️</div>
+          <h2 style="font-size:24px;font-weight:800;margin-bottom:10px;">Speed Typing</h2>
+          <p style="color:var(--tt);font-size:13px;margin-bottom:20px;max-width:280px;">Type EV-related words as fast as you can! 30 seconds. Go!</p>
+          <button class="btn-game" onclick="startTyping()">▶ Start</button>
+        </div>
+        <div id="type-play" style="display:none;text-align:center;width:100%;max-width:440px;">
+          <div style="font-size:13px;color:var(--tt);margin-bottom:12px;">Type this word:</div>
+          <div class="type-word" id="type-word">CHARGE</div>
+          <input type="text" id="type-input" placeholder="Start typing..." oninput="checkTyping(this.value)" autocomplete="off" spellcheck="false">
+          <div style="margin-top:14px;font-size:12px;color:var(--tt);">Words typed: <span id="type-count" style="color:var(--g);font-weight:700;">0</span></div>
+        </div>
+        <div id="type-end" style="display:none;text-align:center;">
+          <div style="font-size:50px;margin-bottom:12px;">⚡</div>
+          <h2 style="font-size:24px;font-weight:800;margin-bottom:6px;">Time's Up!</h2>
+          <div style="font-family:'Syne',sans-serif;font-size:40px;font-weight:900;color:var(--g);" id="type-final">0 WPM</div>
+          <div style="color:var(--tt);font-size:13px;margin-bottom:16px;">Words: <span id="type-final-words" style="color:var(--g);font-weight:700;"></span></div>
+          <button class="btn-game" onclick="startTyping()">🔄 Play Again</button>
+        </div>
+      </div>
+      <div class="game-info">
+        <div class="ct" style="margin-bottom:12px;">Tips</div>
+        <div style="font-size:12px;color:var(--tt);line-height:2;">⚡ Type the shown word<br>↵ Press Space or Enter to submit<br>🎯 Accuracy matters!<br>🚀 Faster = higher WPM</div>
+        <div style="margin-top:14px;padding:12px;background:rgba(0,230,118,.07);border:1px solid rgba(0,230,118,.15);border-radius:var(--r);">
+          <div style="font-size:11px;color:var(--tt);">Best WPM</div>
+          <div style="font-family:'Syne',sans-serif;font-size:26px;font-weight:800;color:var(--g);" id="type-best">0</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN DASHBOARD -->
+<div class="page" id="page-admin">
+  <div class="admin-header">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;flex-wrap:wrap;gap:12px;">
+      <div>
+        <h1 style="font-size:26px;font-weight:800;margin-bottom:4px;">🛡️ Admin Dashboard</h1>
+        <p style="color:var(--tt);font-size:12px;">Supabase — live users, bookings, payments</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button class="admin-tab-btn on" id="tab-dashboard" onclick="switchAdminTab('dashboard',this)">📊 Dashboard</button>
+        <button class="admin-tab-btn" id="tab-users" onclick="switchAdminTab('users',this)">👥 Users</button>
+        <button class="admin-tab-btn" id="tab-bookings" onclick="switchAdminTab('bookings',this)">📅 Bookings</button>
+        <button class="admin-tab-btn" id="tab-stations" onclick="switchAdminTab('stations',this)">⚡ Stations</button>
+        <button class="admin-tab-btn" id="tab-payments" onclick="switchAdminTab('payments',this)">💳 Payments</button>
+        <button class="admin-tab-btn" id="tab-sessions" onclick="switchAdminTab('sessions',this)">⚡ Sessions</button>
+        <button class="admin-tab-btn" id="tab-feedback" onclick="switchAdminTab('feedback',this)">⭐ Feedback</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="admin-tab on" id="admin-tab-dashboard">
+    <div class="admin-stats-grid">
+      <div class="admin-stat-card">
+        <div style="font-size:28px;">👥</div>
+        <div class="stat-value" id="stat-users">0</div>
+        <div class="stat-label">Total Users</div>
+      </div>
+      <div class="admin-stat-card">
+        <div style="font-size:28px;">📅</div>
+        <div class="stat-value" id="stat-bookings">0</div>
+        <div class="stat-label">Total Bookings</div>
+      </div>
+      <div class="admin-stat-card">
+        <div style="font-size:28px;">💰</div>
+        <div class="stat-value" id="stat-revenue">₹0</div>
+        <div class="stat-label">Total Revenue</div>
+      </div>
+      <div class="admin-stat-card">
+        <div style="font-size:28px;">⚡</div>
+        <div class="stat-value" id="stat-sessions">0</div>
+        <div class="stat-label">Active Sessions</div>
+      </div>
+      <div class="admin-stat-card">
+        <div style="font-size:28px;">🏢</div>
+        <div class="stat-value" id="stat-stations">0</div>
+        <div class="stat-label">Stations</div>
+      </div>
+      <div class="admin-stat-card">
+        <div style="font-size:28px;">⏳</div>
+        <div class="stat-value" id="stat-pending">0</div>
+        <div class="stat-label">Pending Bookings</div>
+      </div>
+    </div>
+    <div style="margin-top:22px;">
+      <h3 style="font-size:16px;font-weight:700;margin-bottom:14px;">📊 Recent Activity</h3>
+      <div id="admin-activity-list" style="background:var(--glass-cyan);border:1px solid var(--glass-cyan-strong);border-radius:14px;padding:0;overflow:hidden;"></div>
+    </div>
+    <div style="margin-top:22px;">
+      <h3 style="font-size:16px;font-weight:700;margin-bottom:14px;">📈 Analytics</h3>
+      <div style="background:var(--glass-cyan);border:1px solid var(--glass-cyan-strong);border-radius:14px;padding:16px;">
+        <canvas id="admin-chart-canvas" width="900" height="220" style="width:100%;height:220px;border-radius:12px;"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="admin-tab" id="admin-tab-users">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+      <div style="flex:1;">
+        <input type="text" id="search-users" placeholder="🔍 Search by email or name..." style="padding:10px 14px;width:100%;max-width:300px;background:rgba(0,217,255,.05);border:1px solid rgba(0,217,255,.2);border-radius:10px;color:var(--text-primary);font-size:13px;">
+      </div>
+      <button class="btn-admin-action" onclick="adminRefreshUsers()">🔄 Refresh</button>
+    </div>
+    <div id="admin-users-table" style="background:var(--glass-cyan);border:1px solid var(--glass-cyan-strong);border-radius:14px;overflow-x:auto;"></div>
+  </div>
+
+  <div class="admin-tab" id="admin-tab-bookings">
+    <div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap;">
+      <button class="filter-btn on" onclick="adminFilterBookings('all',this)">All</button>
+      <button class="filter-btn" onclick="adminFilterBookings('pending',this)">⏳ Pending</button>
+      <button class="filter-btn" onclick="adminFilterBookings('approved',this)">✅ Approved</button>
+      <button class="filter-btn" onclick="adminFilterBookings('completed',this)">🏁 Completed</button>
+      <button class="filter-btn" onclick="adminFilterBookings('cancelled',this)">❌ Cancelled</button>
+    </div>
+    <div id="admin-bookings-table" style="background:var(--glass-cyan);border:1px solid var(--glass-cyan-strong);border-radius:14px;overflow-x:auto;"></div>
+  </div>
+
+  <div class="admin-tab" id="admin-tab-stations">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+      <h3 style="font-size:16px;font-weight:700;">All Charging Stations</h3>
+      <button class="btn-admin-primary" onclick="openStationModal()">➕ Add Station</button>
+    </div>
+    <div id="admin-stations-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px;"></div>
+  </div>
+
+  <div class="admin-tab" id="admin-tab-payments">
+    <div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap;">
+      <button class="filter-btn on" onclick="adminFilterPayments('all',this)">All</button>
+      <button class="filter-btn" onclick="adminFilterPayments('paid',this)">✅ Paid</button>
+      <button class="filter-btn" onclick="adminFilterPayments('pending',this)">⏳ Pending</button>
+      <button class="filter-btn" onclick="adminFilterPayments('failed',this)">❌ Failed</button>
+    </div>
+    <div id="admin-payments-table" style="background:var(--glass-cyan);border:1px solid var(--glass-cyan-strong);border-radius:14px;overflow-x:auto;"></div>
+  </div>
+
+  <div class="admin-tab" id="admin-tab-sessions">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+      <h3 style="font-size:16px;font-weight:700;">Live Charging Sessions</h3>
+      <button class="btn-admin-action" onclick="adminLoadSessions()">🔄 Refresh</button>
+    </div>
+    <div id="admin-sessions-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px;"></div>
+  </div>
+
+  <div class="admin-tab" id="admin-tab-feedback">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+      <h3 style="font-size:16px;font-weight:700;">User Feedback</h3>
+      <button class="btn-admin-action" onclick="adminLoadFeedback()">🔄 Refresh</button>
+    </div>
+    <div id="admin-feedback-table" style="background:var(--glass-cyan);border:1px solid var(--glass-cyan-strong);border-radius:14px;overflow-x:auto;"></div>
+  </div>
+</div>
+
+<!-- NEARBY MECHANICS -->
+<div class="page" id="page-mechanics">
+  <div class="pg-hdr"><h1>Nearby Mechanics</h1><p>Roadside EV breakdown support with live status</p></div>
+  <div class="assist-grid">
+    <div class="card">
+      <div class="ch"><span class="ct">Find Nearby Mechanics</span><span class="va" onclick="loadNearbyMechanics(true)">Refresh</span></div>
+      <div class="assist-location-row">
+        <input type="text" id="mechanic-search-location" placeholder="Sheher / area likho (jaise: Connaught Place Delhi)" autocomplete="off">
+        <button type="button" class="btn-det" onclick="geocodeMechanicLocation()">Location set karo</button>
+        <button type="button" class="btn-bk go" onclick="locateOnlyThenRefresh()">GPS (Near me)</button>
+      </div>
+      <p id="mechanic-loc-status" class="assist-loc-hint">Pehle location set karo — map sahi results dikhayega.</p>
+      <div class="assist-toolbar assist-toolbar-wrap">
+        <input type="search" id="mechanic-search-q" placeholder="Shop ya owner naam se dhoondo…" style="flex:1;min-width:140px;padding:8px 10px;border-radius:8px;border:1px solid rgba(0,217,255,.25);background:rgba(0,217,255,.05);color:inherit;">
+        <select id="mechanic-category">
+          <option value="all">Sab categories</option>
+          <option value="ev_mechanic">EV Mechanic</option>
+          <option value="car_repair">Car Repair</option>
+          <option value="battery_repair">Battery Repair</option>
+          <option value="tire_puncture">Tyre / Puncture</option>
+        </select>
+        <label class="assist-radius-lbl">Radius <strong id="mechanic-radius-val">25</strong> km</label>
+        <input type="range" id="mechanic-radius" min="5" max="100" value="25" style="width:100px;">
+        <select id="mechanic-sort">
+          <option value="nearest">Nearest</option>
+          <option value="highest_rated">Highest Rated</option>
+        </select>
+        <label><input type="checkbox" id="mechanic-open-now"> Open now</label>
+      </div>
+      <div class="assist-help-form">
+        <div class="assist-help-form-title">Help request — pehle yeh bharein (phir list me Request dabayein)</div>
+        <input type="text" id="mechanic-help-name" placeholder="Aapka naam *">
+        <input type="tel" id="mechanic-help-phone" placeholder="Mobile number *">
+        <input type="text" id="mechanic-help-location" placeholder="Abhi kahan ho / landmark *">
+        <textarea id="mechanic-help-issue" placeholder="Problem kya hai? (short) *" rows="2"></textarea>
+      </div>
+      <div id="mechanic-list" class="assist-list"></div>
+    </div>
+    <div class="card">
+      <div class="ch"><span class="ct">Live Assistance Map</span></div>
+      <div id="mechanic-map" class="map-c" style="height:420px;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- EMERGENCY CHARGER -->
+<div class="page" id="page-emergency-charger">
+  <div class="pg-hdr"><h1>Emergency Charger</h1><p>Rent, buy or request urgent charger delivery</p></div>
+  <div class="assist-grid">
+    <div class="card">
+      <div class="ch"><span class="ct">Nearby Charger Providers</span><span class="va" onclick="loadNearbyProviders(true)">Refresh</span></div>
+      <div class="assist-location-row">
+        <input type="text" id="charger-search-location" placeholder="Delivery area / city" autocomplete="off">
+        <button type="button" class="btn-det" onclick="geocodeChargerLocation()">Location set</button>
+        <button type="button" class="btn-bk go" onclick="locateOnlyThenProviders()">GPS</button>
+      </div>
+      <div class="assist-toolbar assist-toolbar-wrap">
+        <input type="search" id="provider-search-q" placeholder="Provider naam se dhoondo…" style="flex:1;min-width:120px;padding:8px 10px;border-radius:8px;border:1px solid rgba(0,217,255,.25);background:rgba(0,217,255,.05);color:inherit;">
+        <select id="provider-filter-type">
+          <option value="all">Sab types</option>
+          <option value="CCS">CCS</option>
+          <option value="Type 2">Type 2</option>
+          <option value="CHAdeMO">CHAdeMO</option>
+          <option value="GB/T">GB/T</option>
+        </select>
+        <label><input type="checkbox" id="provider-fast-only"> Sirf fast charging</label>
+        <label class="assist-radius-lbl">Radius <strong id="charger-radius-val">40</strong> km</label>
+        <input type="range" id="charger-radius" min="10" max="120" value="40" style="width:90px;">
+      </div>
+      <div id="provider-list" class="assist-list"></div>
+    </div>
+    <div class="card">
+      <div class="ch"><span class="ct">Charger Request Form</span><span class="va">Dummy Payment Ready</span></div>
+      <div class="assist-form-grid">
+        <input id="assist-user-name" placeholder="Aapka naam *">
+        <input type="tel" id="assist-contact-phone" placeholder="Mobile number *">
+        <input id="assist-vehicle-model" placeholder="Gaadi model *">
+        <input id="assist-location" placeholder="Delivery address / landmark *">
+        <select id="assist-charger-type">
+          <option value="CCS">CCS</option>
+          <option value="Type 2">Type 2</option>
+          <option value="CHAdeMO">CHAdeMO</option>
+          <option value="GB/T">GB/T</option>
+        </select>
+        <select id="assist-request-type">
+          <option value="rent">Rent charger</option>
+          <option value="buy">Buy charger</option>
+          <option value="emergency_delivery">Emergency charger delivery</option>
+        </select>
+        <label><input type="checkbox" id="assist-emergency"> Emergency option</label>
+      </div>
+      <div id="booking-live-status" class="assist-status">No active charger request</div>
+      <div id="delivery-tracker-map" class="map-c" style="height:220px;margin-top:12px;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- BOOKING HISTORY -->
+<div class="page" id="page-booking-history">
+  <div class="pg-hdr"><h1>Booking History</h1><p>Unified history for charging + emergency assistance</p></div>
+  <div class="card">
+    <div class="ch"><span class="ct">Recent Assistance Bookings</span></div>
+    <div id="assist-booking-history-list" class="assist-list"></div>
+  </div>
+</div>
+
+<!-- EMERGENCY SUPPORT -->
+<div class="page" id="page-emergency-support">
+  <div class="pg-hdr"><h1>Emergency Support</h1><p>Urgent helpline and request escalation center</p></div>
+  <div class="assist-grid">
+    <div class="card">
+      <div class="ch"><span class="ct">Need urgent help?</span></div>
+      <p style="color:var(--text-tertiary);font-size:13px;">Connect instantly with our emergency EV roadside desk.</p>
+      <div class="assist-actions">
+        <a href="tel:+919999999999" class="btn-srch" style="text-decoration:none;display:inline-flex;">Quick Call Support</a>
+        <button class="btn-det" onclick="triggerEmergencyAlert()">Send Emergency Alert</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ch"><span class="ct">Live Alerts</span></div>
+      <div id="emergency-alert-feed" class="assist-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- SUPPORT -->
+<div class="page" id="page-support">
+  <div class="pg-hdr"><h1>Support Center</h1><p>We're here to help you 24/7</p></div>
+  <div class="sup-grid">
+    <div>
+      <div class="card" style="margin-bottom:18px;">
+        <div class="ct" style="margin-bottom:14px;">Frequently Asked Questions</div>
+        <div class="faq-i"><div class="faq-q" onclick="togFaq(this)">How do I book a charging slot? <span class="faq-arr">▼</span></div><div class="faq-a2">Go to "Book Slot", select a station, choose date and time slot, then confirm. Payment deducted from wallet automatically.</div></div>
+        <div class="faq-i"><div class="faq-q" onclick="togFaq(this)">What payment methods are accepted? <span class="faq-arr">▼</span></div><div class="faq-a2">UPI, credit/debit cards, net banking, and wallet balance. Add money via Wallet → Add Money.</div></div>
+        <div class="faq-i"><div class="faq-q" onclick="togFaq(this)">Can I cancel a booking? <span class="faq-arr">▼</span></div><div class="faq-a2">Yes! Cancel up to 30 minutes before the slot via My Bookings → Cancel. Full refund in 24 hours.</div></div>
+        <div class="faq-i"><div class="faq-q" onclick="togFaq(this)">How long does charging take? <span class="faq-arr">▼</span></div><div class="faq-a2">DC Fast: 30–60 min for 80%. AC Level 2: 3–6 hours full charge. Depends on vehicle battery size.</div></div>
+        <div class="faq-i"><div class="faq-q" onclick="togFaq(this)">What if a charger is faulty? <span class="faq-arr">▼</span></div><div class="faq-a2">Report immediately via app or call helpline. Full refund + technician dispatch within 2 hours.</div></div>
+      </div>
+      <div class="card">
+        <div class="ct" style="margin-bottom:14px;">Submit a Ticket</div>
+        <input class="tk-in" placeholder="Subject" id="tk-sub">
+        <select class="tk-in" id="tk-cat" style="background:rgba(255,255,255,.04);color:var(--tt);">
+          <option>Select Category</option><option>Booking Issue</option><option>Payment Problem</option><option>Charger Malfunction</option><option>App Bug</option><option>Other</option>
+        </select>
+        <textarea class="tk-ta" placeholder="Describe your issue..." id="tk-msg"></textarea>
+        <button onclick="submitTicket()" style="width:100%;padding:12px;background:var(--g);border:none;border-radius:10px;color:#000;font-weight:700;font-size:14px;cursor:pointer;font-family:'Syne',sans-serif;">Submit Ticket</button>
+      </div>
+    </div>
+    <div class="con-card">
+      <div class="ct" style="margin-bottom:14px;">Contact Us</div>
+      <div class="con-opt" onclick="showToast('📞 Calling 1800-EV-HELP...')"><div class="con-ico">📞</div><div><div class="con-t">Call Us</div><div class="con-s">1800-EV-HELP (24/7)</div></div></div>
+      <div class="con-opt" onclick="showToast('💬 Opening live chat...')"><div class="con-ico">💬</div><div><div class="con-t">Live Chat</div><div class="con-s">Avg. response: 2 min</div></div></div>
+      <div class="con-opt" onclick="showToast('✉️ support@evcharge.in')"><div class="con-ico">✉️</div><div><div class="con-t">Email</div><div class="con-s">support@evcharge.in</div></div></div>
+      <div class="con-opt" onclick="showToast('📲 Opening WhatsApp...')"><div class="con-ico">📲</div><div><div class="con-t">WhatsApp</div><div class="con-s">+91 98765 43210</div></div></div>
+    </div>
+  </div>
+</div>
+</div><!-- end dash -->
+
+<!-- MODAL -->
+<div class="modal-ov" id="modal-ov" onclick="closeMOv(event)">
+  <div class="modal" id="modal">
+    <div class="modal-t" id="modal-t">Details</div>
+    <div class="modal-s" id="modal-s">Loading...</div>
+    <div id="modal-body"></div>
+    <div class="modal-acts" id="modal-acts">
+      <button class="mab out" onclick="closeModal()">Close</button>
+      <button class="mab pri" onclick="closeModal()">OK</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"><span class="ti2">✅</span><span class="tm2" id="toast-msg">Done!</span></div>
+
+<!-- LOADING OVERLAY for OCM fetch -->
+<div id="loading-ocm" class="loading-ocm">
+  <div class="loading-card">
+    <div class="loading-spinner">⚡</div>
+    <div class="loading-t">Loading stations...</div>
+  </div>
+</div>
+
+<!-- ADMIN MODAL: ADD/EDIT STATION -->
+<div id="admin-station-modal" class="modal-ov" onclick="closeAdminStationModal(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-t">⚡ Add/Edit Charging Station</div>
+    <div style="margin-top:16px;">
+      <input type="text" id="station-name" placeholder="Station Name" style="width:100%;padding:10px;margin-bottom:10px;background:rgba(0,217,255,.05);border:1px solid rgba(0,217,255,.2);border-radius:10px;color:var(--text-primary);font-size:13px;">
+      <input type="text" id="station-address" placeholder="Address" style="width:100%;padding:10px;margin-bottom:10px;background:rgba(0,217,255,.05);border:1px solid rgba(0,217,255,.2);border-radius:10px;color:var(--text-primary);font-size:13px;">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
+        <input type="number" id="station-lat" placeholder="Latitude" step="0.0001" style="padding:10px;background:rgba(0,217,255,.05);border:1px solid rgba(0,217,255,.2);border-radius:10px;color:var(--text-primary);font-size:13px;">
+        <input type="number" id="station-lng" placeholder="Longitude" step="0.0001" style="padding:10px;background:rgba(0,217,255,.05);border:1px solid rgba(0,217,255,.2);border-radius:10px;color:var(--text-primary);font-size:13px;">
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
+        <select id="station-charger" style="padding:10px;background:rgba(0,217,255,.05);border:1px solid rgba(0,217,255,.2);border-radius:10px;color:var(--text-primary);font-size:13px;">
+          <option value="AC Level 1">AC Level 1</option>
+          <option value="AC Level 2">AC Level 2</option>
+          <option value="DC Fast">DC Fast</option>
+        </select>
+        <input type="number" id="station-slots" placeholder="Available Slots" min="1" style="padding:10px;background:rgba(0,217,255,.05);border:1px solid rgba(0,217,255,.2);border-radius:10px;color:var(--text-primary);font-size:13px;">
+      </div>
+      <input type="number" id="station-price" placeholder="Price Per Unit (₹)" step="0.01" style="width:100%;padding:10px;margin-bottom:10px;background:rgba(0,217,255,.05);border:1px solid rgba(0,217,255,.2);border-radius:10px;color:var(--text-primary);font-size:13px;">
+    </div>
+    <div class="modal-acts">
+      <button class="mab out" onclick="closeAdminStationModal()">Cancel</button>
+      <button class="mab pri" onclick="adminSaveStation()">Save Station</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN DETAIL MODAL -->
+<div id="admin-detail-modal" class="modal-ov" onclick="closeAdminDetailModal(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-t" id="admin-detail-title">Details</div>
+    <div class="modal-s" id="admin-detail-sub">Item information</div>
+    <div id="admin-detail-body"></div>
+    <div class="modal-acts">
+      <button class="mab pri" onclick="closeAdminDetailModal()">Close</button>
+    </div>
+  </div>
+</div>
+<script src="env-loader.browser.js"></script>
+<script src="script.js"></script>
+<script src="auth.js"></script>
+<script src="database.js"></script>
+<script src="realtime.js"></script>
+<script src="dashboard.js"></script>
+<script src="bookings.js"></script>
+<script src="payments.js"></script>
+<script src="stations.js"></script>
+<script src="find-stations.js"></script>
+<script src="admin.js"></script>
+<script src="admin-management.js"></script>
+<script src="admin-dashboard.js"></script>
+<script src="station-management.js"></script>
+<script src="booking-management.js"></script>
+<script src="payment-management.js"></script>
+<script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+<script src="ev-assistance-integration.js"></script>
+
+</body>
+</html>

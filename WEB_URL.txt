@@ -1,0 +1,15 @@
+WEB CHALANE KE LIYE (sabse seedha):
+
+1) Folder:  ev charger
+2) Double-click:  WEB_CHALAO.cmd
+3) Black window BAND MAT karo — usi se site chalti hai
+4) Browser:  http://127.0.0.1:5001/
+
+Agar refused (-102) aaye:
+- WEB_CHALAO.cmd chalaya tha? Window khuli hai?
+- Node.js LTS install: https://nodejs.org
+- Port 5001 pe aur program? Window me "EADDRINUSE" likha ho to band karo
+
+MongoDB (data / login):
+- backend\.env  ->  MONGO_URI
+- Health: http://127.0.0.1:5001/api/health  -> "db": true hona chahiye
